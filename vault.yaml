@@ -1,0 +1,43 @@
+# ПЕЧАТЬ 6 — ХРАНИЛИЩЕ
+# Писец оставил клятву в хранилище и исчез.
+# Только тот, кто сможет открыть хранилище снова, прочитает её.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: archive-pvc
+  labels:
+    quest: seal-6
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: scribe
+  labels:
+    quest: seal-6
+spec:
+  restartPolicy: Never
+  containers:
+    - name: scribe
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - |
+          cat > /archive/oath.txt <<'EOF'
+          ПЕЧАТЬ 6 СНЯТА
+          ФРАГМЕНТ VI: nexus
+          KUBE
+          EOF
+          echo "клятва записана в хранилище"
+      volumeMounts:
+        - name: vault
+          mountPath: /archive
+  volumes:
+    - name: vault
+      persistentVolumeClaim:
+        claimName: archive-pvc
